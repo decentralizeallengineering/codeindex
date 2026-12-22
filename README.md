@@ -1,12 +1,12 @@
-![codeindex](docs/banner.webp)
+![codeindex](docs/banner.gif)
 
 # codeindex
 
-**Where is it defined, who calls it, which tests cover it.** One local index for you and your coding agent. No model, no network, one file.
+A local index of a git repository: where a symbol is defined, who calls it, which tests cover it. No model, no network.
 
-[![tests](https://img.shields.io/github/actions/workflow/status/decentralizeallengineering/codeindex/tests.yml?label=tests&labelColor=000000)](https://github.com/decentralizeallengineering/codeindex/actions) [![release](https://img.shields.io/github/v/release/decentralizeallengineering/codeindex?color=f0dfae&labelColor=000000)](https://github.com/decentralizeallengineering/codeindex/releases) [![python](https://img.shields.io/badge/python-3.11%2B-f0dfae?labelColor=000000)](https://github.com/decentralizeallengineering/codeindex#readme) [![license](https://img.shields.io/badge/license-Apache--2.0-f0dfae?labelColor=000000)](LICENSE)
+The number in the picture: `python3 bench/agent_chars.py`: ten questions about this repository, 865,206 characters with search and opening the file, 19,435 with `codeindex context`. Search alone reads 10,156 and shows no code. This repository is one large file, which favours the index.
 
-![Ten questions about a codebase: 865,206 characters read by searching and opening files, 19,435 with codeindex](docs/result.png)
+Python 3.11+. Apache-2.0.
 
 ## Install
 
