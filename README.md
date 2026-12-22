@@ -1,10 +1,12 @@
-![Ten questions about a codebase: 865,206 characters read by searching and opening files, 19,435 with codeindex](docs/result.png)
+![codeindex](docs/banner.webp)
 
 # codeindex
 
 **Where is it defined, who calls it, which tests cover it.** One local index for you and your coding agent. No model, no network, one file.
 
-[![tests](https://github.com/decentralizeallengineering/codeindex/actions/workflows/tests.yml/badge.svg)](https://github.com/decentralizeallengineering/codeindex/actions) [![release](https://img.shields.io/github/v/release/decentralizeallengineering/codeindex?color=1C2A4C)](https://github.com/decentralizeallengineering/codeindex/releases) [![python](https://img.shields.io/badge/python-3.11%2B-1C2A4C)](https://github.com/decentralizeallengineering/codeindex#readme) [![license](https://img.shields.io/badge/license-Apache--2.0-1C2A4C)](LICENSE)
+[![tests](https://img.shields.io/github/actions/workflow/status/decentralizeallengineering/codeindex/tests.yml?label=tests&labelColor=000000)](https://github.com/decentralizeallengineering/codeindex/actions) [![release](https://img.shields.io/github/v/release/decentralizeallengineering/codeindex?color=f0dfae&labelColor=000000)](https://github.com/decentralizeallengineering/codeindex/releases) [![python](https://img.shields.io/badge/python-3.11%2B-f0dfae?labelColor=000000)](https://github.com/decentralizeallengineering/codeindex#readme) [![license](https://img.shields.io/badge/license-Apache--2.0-f0dfae?labelColor=000000)](LICENSE)
+
+![Ten questions about a codebase: 865,206 characters read by searching and opening files, 19,435 with codeindex](docs/result.png)
 
 ## Install
 
