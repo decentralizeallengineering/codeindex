@@ -4,7 +4,9 @@
 
 A local index of a git repository: where a symbol is defined, who calls it, which tests cover it. No model, no network.
 
-The number in the picture: `python3 bench/agent_chars.py`: ten questions about this repository, 865,206 characters with search and opening the file, 19,435 with `codeindex context`. Search alone reads 10,156 and shows no code. This repository is one large file, which favours the index.
+The number in the picture: ten questions about this repository (`python3 bench/agent_chars.py`). Search plus opening the whole file reads 865,207 characters, `codeindex context` 19,435. Search alone reads 10,157 and shows no code. This repository is one large file, which favours the index. Whether the shorter text was enough to answer was not measured.
+
+[Universal Ctags](https://ctags.io) knows many more languages and lets an editor jump to a definition; take it for that. Take codeindex for callers, tests and a pack of limited size for an agent.
 
 Python 3.11+. Apache-2.0.
 
@@ -171,29 +173,29 @@ the folder to `.claude/skills/codeindex/` in a project or to `~/.claude/skills/c
 in advance. For each one it counts the characters an agent reads with `codeindex context NAME --budget 4000`, and
 with grep (`grep -nw NAME` over tracked files) plus reading whole files. It runs on a clean clone of HEAD.
 
-Measured at commit 93809fd:
+Measured at commit 19f96d2:
 
 | question | symbol | grep | grep + def file | grep + all hit files | codeindex context | calls shown |
 |---|---|---:|---:|---:|---:|---:|
-| How does an incremental build decide which files to re-parse? | `build` | 3,589 | 89,094 | 124,947 | 3,928 | 2/3 |
-| How are blob hashes found for tracked, modified and untracked files? | `scan` | 178 | 85,683 | 90,731 | 1,656 | 1/1 |
-| How does a Python call target get resolved through re-exports and base classes? | `resolve` | 619 | 86,124 | 91,172 | 1,296 | 6/6 |
-| How are JS comments, strings and regex literals removed before parsing? | `js_clean` | 317 | 85,822 | 90,870 | 867 | 1/1 |
-| How does a context pack stay inside the character budget? | `pack` | 1,439 | 86,944 | 91,992 | 2,763 | 3/3 |
-| How are TOML keys and their line numbers found? | `parse_toml` | 190 | 85,695 | 90,743 | 2,295 | 1/1 |
-| How does the MCP server validate tool arguments? | `check_args` | 206 | 85,711 | 90,759 | 1,322 | 1/1 |
-| How is the dead-code list printed? | `q_dead` | 200 | 85,705 | 90,753 | 990 | 1/1 |
-| How does `changed` decide a symbol changed? | `q_changed` | 199 | 85,704 | 90,752 | 2,677 | 1/1 |
-| How is a relative JS import mapped to a file? | `js_file` | 381 | 85,886 | 90,934 | 1,431 | 4/4 |
-| **total** | | 7,318 | 862,368 | 943,653 | 19,225 | |
+| How does an incremental build decide which files to re-parse? | `build` | 4,695 | 90,200 | 138,023 | 3,949 | 2/6 |
+| How are blob hashes found for tracked, modified and untracked files? | `scan` | 312 | 85,817 | 104,448 | 1,677 | 1/1 |
+| How does a Python call target get resolved through re-exports and base classes? | `resolve` | 885 | 86,390 | 105,021 | 1,317 | 6/6 |
+| How are JS comments, strings and regex literals removed before parsing? | `js_clean` | 456 | 85,961 | 104,592 | 888 | 1/1 |
+| How does a context pack stay inside the character budget? | `pack` | 2,066 | 87,571 | 106,202 | 2,784 | 3/3 |
+| How are TOML keys and their line numbers found? | `parse_toml` | 309 | 85,814 | 104,445 | 2,316 | 1/1 |
+| How does the MCP server validate tool arguments? | `check_args` | 326 | 85,831 | 104,462 | 1,343 | 1/1 |
+| How is the dead-code list printed? | `q_dead` | 300 | 85,805 | 104,436 | 1,011 | 1/1 |
+| How does `changed` decide a symbol changed? | `q_changed` | 313 | 85,818 | 104,449 | 2,698 | 1/1 |
+| How is a relative JS import mapped to a file? | `js_file` | 495 | 86,000 | 104,631 | 1,452 | 4/4 |
+| **total** | | 10,157 | 865,207 | 1,080,709 | 19,435 | |
 
 How to read it:
 
 - "calls shown" counts the grep lines that look like calls (`NAME(`, excluding the definition) whose `file:line` is
-  in the pack. The one miss for `build` is a docstring line ("after a build (CODEINDEX_NO_GRAPH=1 ..."), not a call.
+  in the pack. The four misses for `build` are lines of text in this README and the script, not calls.
 - This repository is mostly one ~1,700-line file, so "read the defining file" means reading about 85,000
   characters. That favours codeindex. In a repository of small files the gap is smaller.
-- The pack is about 2.6 times as long as grep output alone, but grep output does not contain the code.
+- The pack is about 1.9 times as long as grep output alone, but grep output does not contain the code.
 - The table measures characters read. It does not measure whether the pack was enough to answer the question; a
   truncated body (`... +N more lines`) may still need a targeted read.
 
