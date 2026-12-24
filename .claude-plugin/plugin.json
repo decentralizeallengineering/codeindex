@@ -1,6 +1,6 @@
 {
   "name": "codeindex",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Local code index for coding agents: where it is defined, who calls it, which tests cover it. Skill plus MCP server.",
   "author": {"name": "decentralizeallengineering"},
   "homepage": "https://github.com/decentralizeallengineering/codeindex",

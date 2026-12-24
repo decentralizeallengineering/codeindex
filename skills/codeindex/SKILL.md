@@ -6,7 +6,7 @@ description: Navigate a git repository with the codeindex index before grepping 
 # codeindex: look it up before you grep
 
 `codeindex` answers navigation questions from a small on-disk index (`.index/`), so one command can replace several
-grep and read calls. Run `codeindex build` first in a session, and again after you edit files. It only re-parses
+grep and read calls. Run `codeindex build` once; later queries refresh the index themselves. It only re-parses
 files whose git blob hash changed, so when nothing changed it returns in well under a second.
 
 If the `codeindex` MCP server is connected, its tools (`where`, `find`, `callers`, `tests`, `map`, `context`,
@@ -37,7 +37,7 @@ NAME can be a bare name (`build`), `Class.method`, a dotted Python path (`pkg.mo
   unknown). In `context` output name-only callers are marked `?`. Check name-only rows before relying on them.
 - It is static: decorators that register functions, `getattr`, dependency injection and string-built names are
   not seen. `dead` is name-based and conservative; check before deleting anything.
-- `context` and `impact` read the working tree; the index can lag behind until the next `codeindex build`.
+- Every query first refreshes an index that is older than the working tree.
 - Grep is still the right tool for free text: log messages, comments, error strings.
 
 ## Worked examples

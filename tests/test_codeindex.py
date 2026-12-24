@@ -258,6 +258,38 @@ def test_incremental_edit_rename_delete(tmp_path):
     assert "none" in out(r, "where", "h")
 
 
+def test_query_after_a_commit_sees_the_new_code(tmp_path):
+    r = make_repo(tmp_path, {"m.py": "def total(x):\n    return x\n"})
+    write(r, {"m.py": "import os\n\n\ndef total(x):\n    return x\n\n\ndef added():\n    return total(1)\n"})
+    commit_all(r, "second")
+    got = ci(r, "where", "added")
+    assert "m.py:8" in got.stdout and "index was old, refreshed" in got.stderr
+    again = ci(r, "where", "total")
+    assert "m.py:4" in again.stdout and again.stderr == ""
+    assert "m.py:9" in out(r, "callers", "total")
+    write(r, {"n.py": "def unsaved():\n    pass\n"})  # not committed, not even added
+    assert "n.py:1" in out(r, "where", "unsaved")
+
+
+def test_query_says_when_the_index_cannot_be_refreshed(tmp_path):
+    r = make_repo(tmp_path, {"m.py": "def total(x):\n    return x\n"})
+    write(r, {"m.py": "\n\ndef total(x):\n    return x\n"})
+    os.chmod(r / ".index", 0o500)
+    try:
+        if os.access(r / ".index", os.W_OK):
+            pytest.skip("root may write anywhere")
+        got = ci(r, "where", "total")
+    finally:
+        os.chmod(r / ".index", 0o700)
+    assert got.returncode == 0 and "m.py:1" in got.stdout and "the index may be old" in got.stderr
+
+
+def test_query_without_an_index_still_asks_for_a_build(tmp_path):
+    subprocess.run(GIT + ["init", "-q", str(tmp_path)], check=True)
+    got = ci(tmp_path, "where", "x")
+    assert got.returncode == 1 and "run `codeindex build`" in got.stderr and not (tmp_path / ".index").exists()
+
+
 def test_format_version_change_forces_full_rebuild(tmp_path):
     r = make_repo(tmp_path, {"a.py": "def f():\n    pass\n", "b.py": "def g():\n    pass\n"})
     meta = json.loads((r / ".index" / "meta.json").read_text())

@@ -23,12 +23,13 @@ As a Claude Code plugin (skill plus MCP server):
 ```console
 $ cd codeindex
 $ codeindex build
-codeindex: 5 files (5 reparsed) 234 symbols 1799 calls (64% resolved) 2 src->tests in 0.06s
+codeindex: 5 files (5 reparsed) 237 symbols 1823 calls (64% resolved) 2 src->tests in 0.06s
 $ codeindex find build
 codeindex:1124  def  codeindex.build(full=False, quiet=False)  Incremental: unchanged blob hashes and FORMAT -> nothing to do; otherwise re-parse the changed files only,
 codeindex:1622  env  CODEINDEX_MCP_NOBUILD  (read in codeindex.mcp.handle)
 tests/test_codeindex.py:109  def  tests.test_codeindex.test_build_where_callers_tests(tmp_path)
-tests/test_codeindex.py:261  def  tests.test_codeindex.test_format_version_change_forces_full_rebuild(tmp_path)
+tests/test_codeindex.py:293  def  tests.test_codeindex.test_format_version_change_forces_full_rebuild(tmp_path)
+tests/test_codeindex.py:287  def  tests.test_codeindex.test_query_without_an_index_still_asks_for_a_build(tmp_path)
 ```
 
 ## How it works
@@ -116,7 +117,8 @@ Tests are mapped by imports, string literals naming a module path or file (`mock
 (`git ls-files -s`) without being read; modified and untracked files are hashed the way git hashes them. If no hash
 changed, the build stops there. Otherwise only the changed files are re-parsed (parse results are cached in
 `.index/parsed.json` and do not depend on other files), and then call targets, tests and dead code are relinked for
-the whole repo. A change to `FORMAT` in the script, a missing index file, or `--full` forces a full rebuild.
+the whole repo. Every query does the same first, so its answer matches the code as it is now; it says so on stderr when
+the index was old, and also when it could not refresh it. A change to `FORMAT` in the script, a missing index file, or `--full` forces a full rebuild.
 
 `python3 bench/bench_build.py --files 5000` generates a synthetic repository and times each step: 3,000 Python
 modules, each in its own package with an `__init__.py`; 1,500 TypeScript files; 500 JSON/TOML files. That is 8,000
@@ -212,6 +214,14 @@ How to read it:
 All in `.index/`: `hashes.tsv` (path, blob sha, language), `parsed.json` (per-file parse cache), `symbols.tsv`,
 `callers.tsv`, `testmap.tsv`, `deps.tsv`, `reads.tsv`, `dead.tsv`, `areas.tsv`, `CODEMAP.md`, `meta.json`. Files are
 replaced atomically, and a lock serialises concurrent builds.
+
+## Update and remove
+
+    git -C codeindex pull && install -m 755 codeindex/codeindex ~/.local/bin/codeindex
+    rm ~/.local/bin/codeindex
+
+Each indexed repository keeps its folder `.index/` and the file `CODEMAP.md` until you delete them. If you set them up:
+`claude plugin uninstall codeindex@decentralizeallengineering`, `claude mcp remove codeindex`.
 
 ## Tests
 

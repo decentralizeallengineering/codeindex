@@ -25,7 +25,7 @@ import ast, bisect, builtins, fnmatch, hashlib, json, os, re, shutil, subprocess
 from collections import defaultdict
 
 FORMAT = 2          # bump whenever parse output or the index layout changes: the next build is then a full rebuild
-VERSION = "2.0"
+VERSION = "2.1"
 LANGS = ("py", "js", "toml", "json")
 JS_EXT = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".mts", ".cts")
 MAX_BYTES = 2_000_000
@@ -1654,8 +1654,13 @@ def main():
         elif x in ("--resolved", "--full"): opt[x[2:]] = True
         else: pos.append(x)
     arg = pos[0] if pos else ""
+    queries = {"where", "find", "callers", "tests", "map", "changed", "dead", "context", "impact"}
     need = {"where", "find", "callers", "tests", "changed", "context", "impact"}
     if c in need and not arg: sys.exit(f"usage: codeindex {c} <{'sha' if c == 'changed' else 'name'}>")
+    if c in queries and os.path.exists(ipath("meta.json")):  # answer from the code as it is now
+        try:
+            if build(quiet=True): print("codeindex: index was old, refreshed", file=sys.stderr)
+        except Exception as e: print(f"codeindex: the index may be old, refresh failed: {e}", file=sys.stderr)
     try:
         if c == "build": build(full=opt.get("full", False))
         elif c == "mcp": mcp()
