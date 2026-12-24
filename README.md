@@ -122,18 +122,18 @@ the index was old, and also when it could not refresh it. A change to `FORMAT` i
 
 `python3 bench/bench_build.py --files 5000` generates a synthetic repository and times each step: 3,000 Python
 modules, each in its own package with an `__init__.py`; 1,500 TypeScript files; 500 JSON/TOML files. That is 8,000
-indexed files. Measured on a 4-core Linux container, Python 3.13:
+indexed files. Measured in a container with 6 cores of a busy machine, Python 3.12:
 
 | step | seconds |
 |---|---:|
-| full build | 2.98 |
-| no-change build (slowest of 3) | 0.12 |
-| edit 1 file | 1.43 |
-| rename 1 file | 1.70 |
-| delete 1 file | 1.16 |
-| `where` / `callers` / `context` query | 0.12 / 0.12 / 0.18 |
+| full build | 12.92 |
+| no-change build (slowest of 3) | 0.51 |
+| edit 1 file | 4.11 |
+| rename 1 file | 4.32 |
+| delete 1 file | 4.30 |
+| `where` / `callers` / `context` query, index up to date | 0.75 / 0.69 / 0.87 |
 
-Times are wall time of a `codeindex` subprocess, Python start-up included. The script exits non-zero if a
+Times are wall time of a `codeindex` subprocess, Python start-up included. A query after an edit takes as long as a query plus the edit. The script exits non-zero if a
 no-change build takes 2 s or more.
 
 ## For coding agents
